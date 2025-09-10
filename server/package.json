@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "migrate": "node migrations/migrate.js",
+    "migrate": "node src/migrations/migrate.js",
     "dev": "nodemon src/app.js"
   },
   "dependencies": {

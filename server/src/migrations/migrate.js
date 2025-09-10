@@ -1,4 +1,4 @@
-const { sequelize, User, Board, Column, Card } = require("../../models");
+const { sequelize, User, Board, Column, Card } = require("../models");
 
 // Async IIFE to run migration
 (async () => {

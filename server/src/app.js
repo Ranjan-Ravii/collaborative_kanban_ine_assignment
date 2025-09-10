@@ -3,7 +3,7 @@ const bodyParser = require("body-parser");
 
 const authRoutes = require("./routes/authRoutes");
 const boardRoutes = require("./routes/boardRoutes")
-const columnRoutes = require("./routes/collumnRoutes")
+const columnRoutes = require("./routes/columnRoutes")
 
 const app = express(); 
 
@@ -17,7 +17,7 @@ app.use("/auth", authRoutes )
 app.use("/board", boardRoutes)
 
 // collumn routes. 
-app.use("/collumn", columnRoutes)
+app.use("/column", columnRoutes)
 
 app.listen(8000, () => {
     console.log("server runnig at port 8000"); 

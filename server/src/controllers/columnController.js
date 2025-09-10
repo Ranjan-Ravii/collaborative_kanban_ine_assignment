@@ -4,10 +4,12 @@ const { Column, Board } = require("../models");
 // Create Column
 const createColumn = async (req, res) => {
   try {
-    const { name, boardId, order } = req.body;
+    const { title, position, boardId } = req.body;
 
-    if (!name || !boardId) {
-      return res.status(400).json({ error: "Column name and boardId are required" });
+    if (!title || position === undefined || !boardId) {
+      return res
+        .status(400)
+        .json({ error: "title, position, and boardId are required" });
     }
 
     // ensure board exists
@@ -16,7 +18,7 @@ const createColumn = async (req, res) => {
       return res.status(404).json({ error: "Board not found" });
     }
 
-    const column = await Column.create({ name, boardId, order });
+    const column = await Column.create({ title, position, boardId });
 
     res.status(201).json({ message: "Column created successfully", column });
   } catch (error) {
@@ -29,15 +31,15 @@ const createColumn = async (req, res) => {
 const editColumn = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, order } = req.body;
+    const { title, position } = req.body;
 
     const column = await Column.findByPk(id);
     if (!column) {
       return res.status(404).json({ error: "Column not found" });
     }
 
-    column.name = name || column.name;
-    column.order = order ?? column.order; // order may be 0, so use nullish check
+    column.title = title || column.title;
+    column.position = position ?? column.position;
 
     await column.save();
 
@@ -63,7 +65,7 @@ const deleteColumn = async (req, res) => {
     res.json({ message: "Column deleted successfully" });
   } catch (error) {
     console.error("Error deleting column:", error);
-    res.status(500).json({ error: "Internal server error" });
+    // res.status(500).json({ error: "Internal server error" });
   }
 };
 
