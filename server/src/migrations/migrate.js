@@ -1,4 +1,4 @@
-const { sequelize, User, Board, Column, Card } = require("../models");
+const { sequelize, User, Board, Column, Card, BoardMember } = require("../models");
 
 // Async IIFE to run migration
 (async () => {
@@ -6,8 +6,8 @@ const { sequelize, User, Board, Column, Card } = require("../models");
     console.log("Starting database migration...");
 
     // Sync all models
-    await sequelize.sync({ force: true }); // force:true drops tables if they exist
-
+    // await sequelize.sync({ force: true }); // force:true drops tables if they exist
+    await BoardMember.sync({ alter: true });
     console.log("Database migration completed successfully!");
     process.exit(0); // Exit after successful migration
   } catch (error) {

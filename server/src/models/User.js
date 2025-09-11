@@ -1,5 +1,5 @@
 const { DataTypes } = require("sequelize");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 module.exports = (sequelize) => {
@@ -10,6 +10,11 @@ module.exports = (sequelize) => {
         type: DataTypes.UUID,
         defaultValue: DataTypes.UUIDV4,
         primaryKey: true,
+      },
+      username: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
       },
       email: {
         type: DataTypes.STRING,
@@ -22,63 +27,51 @@ module.exports = (sequelize) => {
       password: {
         type: DataTypes.STRING,
         allowNull: false,
-        validate: {
-          len: [6, 48],
-        },
       },
-      username: {
-        type: DataTypes.STRING,
-        allowNull: false,
-        validate: {
-          len: [3, 16],
-        },
+      refreshToken: {
+        type: DataTypes.TEXT,
+        allowNull: true,
       },
     },
-    { timestamps: true }
+    {
+      tableName: "users",
+      timestamps: true,
+      hooks: {
+        // hash password before saving
+        beforeCreate: async (user) => {
+          if (user.password) {
+            const salt = await bcrypt.genSalt(10);
+            user.password = await bcrypt.hash(user.password, salt);
+          }
+        },
+        beforeUpdate: async (user) => {
+          if (user.changed("password")) {
+            const salt = await bcrypt.genSalt(10);
+            user.password = await bcrypt.hash(user.password, salt);
+          }
+        },
+      },
+    }
   );
 
-  // Hash password before create
-  User.beforeCreate(async (user) => {
-    if (user.password) {
-      const salt = await bcrypt.genSalt(10);
-      user.password = await bcrypt.hash(user.password, salt);
-    }
-  });
-
-  // Hash password before update
-  User.beforeUpdate(async (user) => {
-    if (user.password) {
-      const salt = await bcrypt.genSalt(10);
-      user.password = await bcrypt.hash(user.password, salt);
-    }
-  });
-
-  // Validate password
+  // 🔑 instance methods
   User.prototype.validatePassword = async function (inputPassword) {
     return bcrypt.compare(inputPassword, this.password);
   };
 
-  // ✅ Generate Access Token (instance method)
   User.prototype.generateAccessToken = function () {
     return jwt.sign(
-      {
-        id: this.id,
-        email: this.email,
-        username: this.username,
-      },
-      process.env.ACCESS_TOKEN_SECRET,
-      { expiresIn: process.env.ACCESS_TOKEN_EXPIRY }
+      { id: this.id, email: this.email },
+      process.env.JWT_SECRET || "supersecret",
+      { expiresIn: "15m" }
     );
   };
 
-  // ✅ Generate Refresh Token (instance method)
   User.prototype.generateRefreshToken = function () {
     return jwt.sign(
-      {
-        id: this.id,
-      },
-      process.env.REFRESH_TOKEN_SECRET,
-      { expiresIn: process.env.REFRESH_TOKEN_EXPIRY }
+      { id: this.id },
+      process.env.JWT_REFRESH_SECRET || "refreshsecret",
+      { expiresIn: "7d" }
     );
   };
 
